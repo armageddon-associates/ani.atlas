@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11111b" />
+  <title>ani.atlas — My anime tracker</title>
+  <link rel="preconnect" href="https://graphql.anilist.co" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #f6f4ff;
+      --muted: #aaa7bd;
+      --panel: rgba(31, 30, 47, .78);
+      --panel-solid: #202033;
+      --line: rgba(255,255,255,.09);
+      --pink: #fe6ba8;
+      --lavender: #a78bfa;
+      --cyan: #5be7d3;
+      --gold: #ffc963;
+      --bg: #11111b;
+      --nav-width: 255px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-width: 320px; font-family: "DM Sans", sans-serif; color: var(--ink); background: var(--bg); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(ellipse at 84% 4%, #2c1c4a 0%, transparent 33%), radial-gradient(ellipse at 48% 95%, #123644 0%, transparent 37%), #11111b; }
+    .orb { position: absolute; width: 480px; height: 480px; border-radius: 50%; filter: blur(100px); opacity: .22; }
+    .orb.one { right: -160px; top: 180px; background: var(--pink); }
+    .orb.two { left: 28%; bottom: -250px; background: var(--cyan); }
+    .shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); min-height: 100vh; }
+    aside { padding: 30px 17px; border-right: 1px solid var(--line); background: rgba(16,16,27,.66); backdrop-filter: blur(18px); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 12px; font: 700 23px "Space Grotesk"; letter-spacing: -.9px; }
+    .brand-mark { height: 26px; width: 26px; border-radius: 9px 9px 9px 2px; background: linear-gradient(135deg, var(--pink), var(--lavender)); position: relative; box-shadow: 0 5px 18px rgba(254,107,168,.26); }
+    .brand-mark::after { content:""; position: absolute; width: 8px; height: 8px; background: #fff; border-radius: 50%; right: 5px; top: 5px; }
+    .nav-label { margin: 47px 12px 10px; font-size: 10px; color: #77758a; font-weight: 700; letter-spacing: 1.3px; }
+    nav { display: grid; gap: 5px; }
+    .nav-item { appearance: none; border: 0; text-align: left; color: var(--muted); background: transparent; border-radius: 11px; padding: 11px 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; transition: .2s; }
+    .nav-item:hover { color: var(--ink); background: rgba(255,255,255,.045); }
+    .nav-item.active { color: var(--ink); background: linear-gradient(90deg, rgba(167,139,250,.21), rgba(254,107,168,.07)); }
+    .nav-item svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+    .count { margin-left: auto; color: #c5bbff; font-size: 11px; padding: 2px 7px; border-radius: 9px; background: rgba(167,139,250,.12); }
+    .mini-profile { margin-top: auto; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.035); display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; background: linear-gradient(135deg, #ffc963, #fe6ba8 75%); border-radius: 50%; display: grid; place-items: center; color: #331d35; font-weight: 800; }
+    .mini-profile strong, .mini-profile span { display: block; }
+    .mini-profile strong { font-size: 12px; }
+    .mini-profile span { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    main { padding: 31px clamp(20px, 4vw, 63px) 60px; max-width: 1680px; width: 100%; margin: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .eyebrow { color: var(--pink); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 700; margin: 0 0 7px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font: 700 clamp(26px, 3vw, 38px) "Space Grotesk"; letter-spacing: -1.5px; margin-bottom: 0; }
+    .today { color: var(--muted); font-size: 14px; margin: 7px 0 0; }
+    .search-wrap { width: min(41vw, 420px); min-width: 250px; position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 13px; width: 18px; stroke: #a7a3b8; fill: none; stroke-width: 2; }
+    #search { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); color: var(--ink); outline: none; width: 100%; padding: 12px 15px 12px 41px; border-radius: 13px; font-size: 13px; transition: .2s; }
+    #search:focus { border-color: var(--lavender); box-shadow: 0 0 0 4px rgba(167,139,250,.12); }
+    #search::placeholder { color: #8a879c; }
+    .search-results { position: absolute; z-index: 20; left: 0; right: 0; margin-top: 8px; background: #29283c; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px #0008; display: none; }
+    .search-results.show { display: block; }
+    .result { border: 0; width: 100%; padding: 9px; color: var(--ink); background: transparent; display: flex; align-items: center; gap: 10px; text-align: left; }
+    .result:hover { background: rgba(255,255,255,.06); }
+    .result img { width: 34px; height: 45px; object-fit: cover; border-radius: 6px; background: #171723; }
+    .result-title { font-size: 13px; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-meta { color: var(--muted); font-size: 11px; display: block; margin-top: 3px; }
+    .result .plus { margin-left: auto; width: 27px; min-width: 27px; height: 27px; border: 1px solid rgba(167,139,250,.5); border-radius: 50%; display: grid; place-items: center; color: #d8caff; font-size: 18px; }
+    .google-row { display:block; padding: 11px 13px; color:#dad3f7; border-top:1px solid var(--line); font-size:11px; text-decoration:none; }.google-row:hover { background:rgba(255,255,255,.05); }.google-row b { color:#86f3e4; }
+    .hero { min-height: 230px; margin-top: 35px; position: relative; padding: 31px 37px; overflow: hidden; border: 1px solid rgba(222,215,255,.13); border-radius: 22px; background: linear-gradient(112deg, rgba(53,43,91,.94), rgba(35,31,60,.85) 52%, rgba(29,36,62,.76)); box-shadow: inset 0 1px rgba(255,255,255,.09), 0 24px 50px rgba(0,0,0,.16); }
+    .hero::before { content:""; position: absolute; width: 300px; height: 300px; border-radius: 50%; right: 120px; bottom: -210px; background: radial-gradient(circle, rgba(254,107,168,.54), transparent 70%); }
+    .hero > * { position: relative; z-index: 1; }
+    .hero h2 { font: 700 clamp(24px, 3vw, 33px) "Space Grotesk"; letter-spacing: -1px; max-width: 490px; margin: 0 0 10px; }
+    .hero p { color: #d4d0e3; max-width: 460px; margin-bottom: 20px; font-size: 14px; line-height: 1.55; }
+    .hero .hero-art { pointer-events: none; position: absolute; z-index: 0; right: 25px; bottom: 0; width: min(40%, 450px); height: 100%; opacity: .94; }
+    .sun { position: absolute; width: 170px; height: 170px; right: 55px; top: 23px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffcc83 0px, #ffcc83 7px, #d9538e 8px, #d9538e 11px); box-shadow: 0 0 60px #fe6ba855; }
+    .mountain { position: absolute; bottom: -18px; right: 0; width: 100%; height: 61%; background: linear-gradient(135deg, transparent 42%, #19142c 42%), linear-gradient(45deg, transparent 55%, #2f2954 55%); clip-path: polygon(0 100%, 23% 64%, 37% 85%, 57% 37%, 79% 100%); opacity: .94; }
+    .hero-caption { position: absolute !important; z-index: 1 !important; right: 33px; bottom: 21px; color: #f2c2d9; font: 600 10px "Space Grotesk"; letter-spacing: 1.5px; text-transform: uppercase; }
+    .button { border: 0; border-radius: 11px; padding: 10px 15px; font-size: 13px; font-weight: 700; color: #281d34; background: linear-gradient(120deg, #f9a8cc, #c5b3ff); box-shadow: 0 8px 20px rgba(167,139,250,.22); transition: transform .2s, box-shadow .2s; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(167,139,250,.35); }
+    .button.secondary { color: #ded9fb; background: rgba(255,255,255,.08); box-shadow: none; border: 1px solid var(--line); }
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin: 22px 0 35px; }
+    .stat { padding: 15px 17px; border-radius: 15px; background: rgba(255,255,255,.045); border: 1px solid var(--line); transition: .2s; }
+    .stat:hover { transform: translateY(-2px); background: rgba(255,255,255,.07); }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+    .stat-icon { width: 25px; height: 25px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; background: rgba(254,107,168,.14); }
+    .stat:nth-child(2) .stat-icon { background: rgba(91,231,211,.13); }
+    .stat:nth-child(3) .stat-icon { background: rgba(167,139,250,.14); }
+    .stat:nth-child(4) .stat-icon { background: rgba(255,201,99,.14); }
+    .stat strong { font: 700 25px "Space Grotesk"; display: block; margin-top: 8px; }
+    .stat small { color: #848195; font-size: 10px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 17px; gap: 12px; }
+    .section-head h2 { font: 700 20px "Space Grotesk"; letter-spacing: -.6px; margin: 0; }
+    .section-head p { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+    .controls { display: flex; gap: 7px; align-items: center; }
+    .filter { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 9px; padding: 7px 9px; font-size: 12px; }
+    .filter:hover, .filter.active { background: rgba(255,255,255,.06); color: var(--ink); border-color: var(--line); }
+    .file-import { display:inline-flex; align-items:center; cursor:pointer; }
+    .file-import input { display:none; }
+    .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 16px; }
+    .anime-card { background: rgba(29,29,45,.77); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-width: 0; animation: rise .45s ease backwards; transition: transform .25s, border-color .25s, box-shadow .25s; }
+    .anime-card:hover { transform: translateY(-5px); border-color: rgba(167,139,250,.48); box-shadow: 0 16px 30px rgba(0,0,0,.25); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .poster { height: 277px; background: linear-gradient(145deg, #3b315f, #202036); position: relative; overflow: hidden; }
+    .poster img { height: 100%; width: 100%; object-fit: cover; display: block; transition: transform .4s; }
+    .anime-card:hover .poster img { transform: scale(1.045); }
+    .poster::after { content:""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(18,18,29,.6)); pointer-events: none; }
+    .status-pill { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 5px 8px; border-radius: 7px; color: #fff; background: rgba(17,17,27,.75); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); text-transform: uppercase; letter-spacing: .7px; font-size: 9px; font-weight: 700; }
+    .status-pill.watching { color: #86f3e4; }.status-pill.completed { color: #ffc963; }.status-pill.planning { color: #d5c6ff; }
+    .more { position: absolute; z-index: 3; right: 9px; top: 9px; border: 0; width: 27px; height: 27px; border-radius: 50%; color: white; background: rgba(17,17,27,.65); font-size: 16px; line-height: 1; }
+    .more:hover { background: var(--pink); }
+    .card-body { padding: 13px 14px 14px; }
+    .anime-title { margin: 0; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .anime-meta { color: var(--muted); font-size: 11px; margin: 5px 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-label { display: flex; justify-content: space-between; color: #c5c0d7; font-size: 11px; margin-bottom: 6px; }
+    .progress-label button { color: var(--lavender); background: none; padding: 0; border: 0; font-size: 12px; }
+    .bar { height: 5px; background: #3a394c; border-radius: 5px; overflow: hidden; }
+    .bar span { display: block; height: 100%; min-width: 0; background: linear-gradient(90deg, var(--lavender), var(--pink)); border-radius: inherit; }
+    .card-actions { display: flex; margin-top: 13px; gap: 7px; }
+    .status-select { flex: 1; min-width: 0; background: #2c2b3f; border: 1px solid var(--line); color: #dcd7ec; border-radius: 8px; padding: 6px 5px; font-size: 10px; outline: 0; }
+    .ep-step { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .ep-step button { background: #343347; border: 0; color: var(--ink); width: 25px; padding: 0; font-weight: 700; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+    .ep-step button:hover { background: var(--lavender); }.ep-step button:first-child { border-right: 1px solid var(--line); }.ep-step button:last-child { border-left: 1px solid var(--line); }
+    .ep-step span { min-width: 26px; text-align: center; font-size: 11px; padding: 6px 2px; }
+    .empty { grid-column: 1/-1; padding: 47px 20px; text-align: center; border: 1px dashed rgba(255,255,255,.16); border-radius: 16px; color: var(--muted); }.empty strong { display: block; color: var(--ink); margin-bottom: 6px; }
+    .release-section, .discover { margin-top: 43px; }.discovery-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .release-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:13px; }
+    .release-card { min-height:101px; display:flex; align-items:center; gap:11px; padding:10px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.04); overflow:hidden; transition:.2s; }.release-card:hover { border-color:rgba(254,107,168,.5); transform:translateY(-2px); }.release-card img { width:54px; height:76px; border-radius:7px; object-fit:cover; background:#37354d; }.release-copy { min-width:0; flex:1; }.release-time { color:var(--pink); font-weight:700; font-size:10px; letter-spacing:.25px; display:block; margin-bottom:6px; }.release-copy strong { display:block; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; }.release-copy p { color:var(--muted); font-size:10px; margin:5px 0 0; }.release-add { width:25px; height:25px; min-width:25px; border-radius:50%; border:1px solid rgba(91,231,211,.5); color:var(--cyan); background:rgba(91,231,211,.08); font-size:17px; line-height:1; }.release-add:hover { background:var(--cyan); color:#16323a; }.release-empty { grid-column:1/-1; border:1px dashed var(--line); border-radius:13px; color:var(--muted); padding:22px; text-align:center; font-size:12px; }
+    .quick-add { color: var(--ink); min-width: 0; text-align: left; overflow: hidden; border-radius: 13px; border: 1px solid var(--line); background: rgba(255,255,255,.035); padding: 0; display: flex; align-items: stretch; transition: .2s; }.quick-add:hover { border-color: rgba(91,231,211,.55); transform: translateY(-2px); }.quick-add img { height: 78px; width: 55px; object-fit: cover; background: #37354d; }.quick-add-content { padding: 11px; min-width: 0; }.quick-add strong { display: block; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }.quick-add span { display: block; color: var(--muted); font-size: 10px; margin-top: 5px; }.quick-add em { color: var(--cyan); font-size: 10px; font-style: normal; display: block; margin-top: 6px; }
+    .modal-backdrop { display: none; position: fixed; z-index: 50; inset: 0; padding: 20px; background: rgba(7,7,12,.73); backdrop-filter: blur(7px); place-items: center; }.modal-backdrop.show { display: grid; }
+    .modal { position: relative; width: min(680px, 100%); max-height: 90vh; overflow: auto; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: #202033; box-shadow: 0 25px 85px rgba(0,0,0,.55); }.modal-cover { height: 190px; overflow: hidden; position: relative; background: linear-gradient(135deg,#4a3f7c,#252444); }.modal-cover img { width:100%; height: 100%; object-fit: cover; opacity:.52; filter: blur(3px); transform: scale(1.06); }.modal-cover::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent,#202033); }.modal-content { padding: 0 29px 28px; position:relative; margin-top: -56px; }.modal-poster { float:left; height: 164px; width:112px; object-fit:cover; border-radius:11px; border: 3px solid #242337; margin-right:18px; background:#333; }.modal-title { padding-top: 62px; min-height: 120px; }.modal-title h2 { font:700 25px "Space Grotesk"; margin:0 0 4px; }.modal-title span { color:var(--muted); font-size:12px; }.modal-content p { clear:both; color:#ccc8d9; font-size:13px; line-height:1.6; padding-top:20px; }.modal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:19px 0; }.modal-stat { background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:10px; padding:10px; }.modal-stat small { display:block; color:var(--muted); font-size:10px; margin-bottom:4px; }.modal-stat b { font-size:13px; }.season-guide { margin:20px 0; padding:14px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.03); }.season-guide-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:11px; }.season-guide-head strong { font-size:13px; }.season-guide-head span { color:var(--cyan); font-size:10px; }.season-list { display:flex; gap:9px; overflow-x:auto; padding-bottom:2px; }.season-item { width:148px; min-width:148px; padding:0; border:1px solid var(--line); color:var(--ink); background:#29283b; border-radius:9px; display:flex; align-items:center; gap:8px; text-align:left; overflow:hidden; }.season-item:hover { border-color:rgba(167,139,250,.6); }.season-item.current { border-color:rgba(91,231,211,.42); }.season-item.prequel { border-color:rgba(167,139,250,.35); }.season-item.sequel { border-color:rgba(254,107,168,.35); }.season-item img { width:34px; height:48px; object-fit:cover; background:#39374d; }.season-item div { min-width:0; padding-right:7px; }.season-item b,.season-item small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }.season-item b { font-size:10px; }.season-item .season-relation { letter-spacing:.7px; font-size:9px; }.season-item.prequel .season-relation { color:#cfc2ff; }.season-item.sequel .season-relation { color:#ffabc9; }.season-item small { color:var(--muted); font-size:9px; margin-top:3px; }.season-loading { color:var(--muted); font-size:11px; padding:4px 0; }.close { position:absolute; z-index:1; right:14px; top:13px; width:31px; height:31px; border-radius:50%; border:0; color:white; background:rgba(20,20,31,.75); font-size:20px; }.modal-actions { display:flex; gap:8px; flex-wrap:wrap; }.toast { position: fixed; z-index: 100; bottom: 23px; left: 50%; transform: translate(-50%, 25px); opacity: 0; pointer-events: none; background: #eeeafa; color: #292337; padding: 11px 15px; border-radius: 10px; font-weight: 700; font-size: 12px; box-shadow: 0 12px 30px #0005; transition:.28s; }.toast.show { opacity: 1; transform:translate(-50%, 0); }
+    .loading { position: fixed; inset:0; display:grid; place-items:center; background:#11111b; z-index:200; transition:opacity .4s; }.loading.done {opacity:0; pointer-events:none;}.loader-brand { text-align:center; font:700 25px "Space Grotesk";}.loader-bar {width:120px; height:3px; background:#37354d; border-radius:4px; margin:15px auto; overflow:hidden}.loader-bar i{height:100%; width:55%; display:block; background:linear-gradient(90deg,var(--pink),var(--lavender)); animation:load 1s infinite ease-in-out}@keyframes load{50%{transform:translateX(90%)}}
+    .auth-gate { position:fixed; inset:0; z-index:300; display:grid; place-items:center; overflow:auto; padding:24px; background:radial-gradient(ellipse at 15% 10%,rgba(167,139,250,.18),transparent 42%),radial-gradient(ellipse at 90% 90%,rgba(91,231,211,.12),transparent 40%),rgba(13,13,23,.97); backdrop-filter:blur(20px); opacity:1; transition:opacity .48s ease, transform .48s ease; }
+    .auth-gate.leaving { opacity:0; transform:scale(1.025); pointer-events:none; }
+    .auth-card { width:min(460px,100%); padding:clamp(24px,5vw,40px); border:1px solid rgba(255,255,255,.12); border-radius:24px; background:rgba(31,30,47,.88); box-shadow:0 28px 90px #0008; animation:auth-rise .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes auth-rise { from {opacity:0;transform:translateY(18px) scale(.98)} to {opacity:1;transform:translateY(0) scale(1)} }
+    .auth-brand { display:flex; align-items:center; gap:11px; font:700 25px "Space Grotesk"; letter-spacing:-.9px; }
+    .auth-brand .brand-mark { width:30px;height:30px; }
+    .auth-intro { margin:22px 0 20px; }
+    .auth-intro h1 { font:700 29px "Space Grotesk"; letter-spacing:-1px; margin:0 0 8px; }
+    .auth-intro p { color:var(--muted); font-size:13px; line-height:1.6; margin:0; }
+    .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:4px; margin:0 0 19px; border-radius:11px; background:rgba(255,255,255,.055); }
+    .auth-tab { border:0; border-radius:8px; padding:9px; color:var(--muted); background:transparent; font-size:12px; font-weight:700; }
+    .auth-tab.active { color:var(--ink); background:rgba(167,139,250,.2); box-shadow:inset 0 0 0 1px rgba(167,139,250,.24); }
+    .auth-form { display:grid; gap:13px; }
+    .auth-field { display:grid; gap:7px; color:#d8d4e6; font-size:11px; font-weight:700; }
+    .auth-field input { width:100%; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px 13px; outline:0; color:var(--ink); background:rgba(10,10,18,.48); font-size:13px; }
+    .auth-field input:focus { border-color:var(--lavender); box-shadow:0 0 0 3px rgba(167,139,250,.13); }
+    .auth-hint { margin:-6px 0 0; color:#918da5; font-size:10px; line-height:1.5; }
+    .auth-submit { width:100%; margin-top:3px; padding:12px; }
+    .auth-message { display:none; margin:0; padding:10px 12px; border:1px solid rgba(254,107,168,.24); border-radius:10px; color:#ffc0d5; background:rgba(254,107,168,.08); font-size:11px; line-height:1.5; }
+    .auth-message.show { display:block; }
+    .auth-message.success { color:#adf4e8; border-color:rgba(91,231,211,.24); background:rgba(91,231,211,.08); }
+    .auth-foot { margin:17px 0 0; color:#858196; text-align:center; font-size:10px; line-height:1.6; }
+    .auth-foot a { border:0; padding:0; color:#d9ceff; background:none; text-decoration:underline; cursor:pointer; }
+    .auth-config { margin-top:14px; color:#ffc963; text-align:center; font-size:10px; line-height:1.5; }
+    .auth-config[hidden], #signupFields[hidden], #authTabs[hidden] { display:none; }
+    .shell.revealing { animation:app-reveal .62s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes app-reveal { from {opacity:0;transform:translateY(10px) scale(.995);filter:blur(5px)} to {opacity:1;transform:none;filter:blur(0)} }
+    #signOutBtn { border:0; margin-top:7px; padding:4px 0; color:#b9b3cd; background:transparent; font-size:10px; text-align:left; }
+    #signOutBtn:hover { color:var(--pink); }
+    @media(prefers-reduced-motion:reduce) { .auth-card,.shell.revealing { animation:none; } .auth-gate { transition:none; } }
+    @media(max-width: 900px) { :root { --nav-width: 74px; } aside{padding:25px 11px}.brand{padding:0 12px}.brand span,.nav-label,.nav-item .nav-text,.mini-profile > div{display:none}.nav-item{justify-content:center;padding:12px}.count{position:absolute;margin-left:31px;margin-top:-18px}.mini-profile{justify-content:center;padding:9px}.summary{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width: 620px) { .shell{display:block} aside{height:auto; position:sticky; z-index:30; top:0; flex-direction:row; align-items:center; padding:10px 12px; border-right:0; border-bottom:1px solid var(--line)} .brand{padding:0}.brand span{display:inline}.nav-label,.mini-profile{display:none} nav{margin-left:auto; display:flex; gap:2px}.nav-item{padding:9px}.nav-item:nth-child(n+4){display:none}.count{display:none}.topbar{align-items:flex-start}.search-wrap{min-width:0;width:48%} main{padding:23px 17px 45px}.hero{padding:27px 23px;min-height:255px}.hero-art{opacity:.52!important;width:78%!important;right:-45px!important}.hero p{max-width:330px}.summary{gap:8px;margin-bottom:30px}.stat{padding:11px}.stat strong{font-size:20px}.stat small{display:none}.section-head{align-items:flex-start;flex-direction:column}.controls{width:100%;overflow:auto}.filter{white-space:nowrap}.library{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:210px}.card-body{padding:10px}.card-actions{display:block}.status-select{width:100%}.ep-step{margin-top:7px;justify-content:space-between}.ep-step button{width:31px}.discovery-row,.release-grid{grid-template-columns:1fr}.modal-content{padding:0 18px 23px}.modal-grid{grid-template-columns:1fr 1fr 1fr}.quick-add:nth-child(n+3){display:none} }
+  </style>
+</head>
+<body>
+  <div class="app-bg"><div class="orb one"></div><div class="orb two"></div></div>
+  <section class="auth-gate" id="authGate" aria-label="Account access">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark"></span><span>ani.atlas</span></div>
+      <div class="auth-intro"><h1 id="authHeading">Your anime shelf awaits.</h1><p id="authDescription">Sign in to open your personal library. Your watchlist stays with your account.</p></div>
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account action">
+        <button class="auth-tab active" id="signInTab" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button class="auth-tab" id="signUpTab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form class="auth-form" id="authForm">
+        <label class="auth-field">Email address<input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required autofocus /></label>
+        <label class="auth-field">Password<input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required /></label>
+        <div id="signupFields" hidden>
+          <label class="auth-field">Confirm password<input id="authConfirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter it again" /></label>
+          <p class="auth-hint">Use 12 or more characters. A mix of uppercase, lowercase, numbers, and symbols is recommended.</p>
+        </div>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <button class="button auth-submit" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-foot" id="authFoot"><button type="button" class="auth-link" id="forgotPassword">Forgot password?</button><br />Your library is private to your account.</p>
+      <p class="auth-config" id="authConfigNotice" hidden></p>
+    </div>
+  </section>
+  <div class="loading" id="loading"><div class="loader-brand"><span class="brand-mark" style="display:inline-block;vertical-align:-4px;margin-right:7px"></span>ani.atlas<div class="loader-bar"><i></i></div></div></div>
+  <div class="shell" id="shell" inert aria-hidden="true">
+    <aside>
+      <div class="brand"><span class="brand-mark"></span><span>ani.atlas</span></div>
+      <div class="nav-label">YOUR SPACE</div>
+      <nav>
+        <button class="nav-item active" data-filter="all"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg><span class="nav-text">My library</span><span class="count" id="libraryCount">0</span></button>
+        <button class="nav-item" data-filter="watching"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="m10 8 5 4-5 4z"/></svg><span class="nav-text">Watching</span><span class="count" id="watchingCount">0</span></button>
+        <button class="nav-item" data-filter="planning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="nav-text">Plan to watch</span></button>
+        <button class="nav-item" data-filter="completed"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span class="nav-text">Completed</span></button>
+      </nav>
+      <div class="nav-label">EXPLORE</div>
+      <nav>
+        <button class="nav-item" id="discoverNav"><svg viewBox="0 0 24 24"><path d="m14 10 6-6"/><path d="M14 4h6v6"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg><span class="nav-text">Discover</span></button>
+      </nav>
+      <div class="mini-profile"><div class="avatar" id="profileAvatar">A</div><div><strong id="profileEmail">Anime adventurer</strong><span id="watchedHours">0 hours watched</span></div></div><button id="signOutBtn" type="button">Sign out</button>
+    </aside>
+    <main>
+      <div class="topbar">
+        <div><p class="eyebrow">YOUR WATCHLIST</p><h1>Good <span id="greeting">evening</span>, adventurer.</h1><p class="today" id="today">Keep your next great story in sight.</p></div>
+        <div class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="search" autocomplete="off" placeholder="Search the anime catalogue…" /><div class="search-results" id="searchResults"></div></div>
+      </div>
+      <section class="hero"><p class="eyebrow">NEXT UP · <span id="nextEpisode">READY WHEN YOU ARE</span></p><h2 id="heroTitle">Every episode is a tiny escape.</h2><p id="heroText">Build your personal library, stay on top of ongoing series, and never lose a recommendation again.</p><button class="button" id="heroAction">Explore anime</button><div class="hero-art"><div class="sun"></div><div class="mountain"></div></div><span class="hero-caption">one more episode?</span></section>
+      <section class="summary">
+        <div class="stat"><div class="stat-top"><span>In your library</span><span class="stat-icon">✦</span></div><strong id="totalStat">0</strong><small>Stories waiting for you</small></div>
+        <div class="stat"><div class="stat-top"><span>Currently watching</span><span class="stat-icon">▶</span></div><strong id="watchingStat">0</strong><small>Keep the momentum going</small></div>
+        <div class="stat"><div class="stat-top"><span>Episodes watched</span><span class="stat-icon">✓</span></div><strong id="episodeStat">0</strong><small>Across your entire list</small></div>
+        <div class="stat"><div class="stat-top"><span>Completion rate</span><span class="stat-icon">◔</span></div><strong id="completionStat">0%</strong><small>Of your completed series</small></div>
+      </section>
+      <section id="librarySection"><div class="section-head"><div><h2 id="sectionTitle">Your library</h2><p id="sectionSub">A home for every world you want to visit.</p></div><div class="controls"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="watching">Watching</button><button class="filter" data-filter="planning">Planning</button><button class="filter" data-filter="completed">Completed</button><button class="filter" id="exportLibrary" title="Download a copy of your library">⇩ Export</button><label class="filter file-import" title="Replace this browser's library from an export file">⇧ Import<input id="importLibrary" type="file" accept="application/json,.json"></label></div></div><div class="library" id="library"></div></section>
+      <section class="release-section" id="releases"><div class="section-head"><div><h2>Release radar</h2><p id="releaseSub">Finding today’s episode drops and premieres…</p></div><button class="filter" id="refreshReleases">↻ Update now</button></div><div class="release-grid" id="releaseGrid"></div></section>
+      <section class="discover" id="discover"><div class="section-head"><div><h2>Start somewhere new</h2><p>Popular stories from a broad, open anime catalogue.</p></div><button class="filter" id="refreshDiscover">↻ Refresh</button></div><div class="discovery-row" id="discoverRow"></div></section>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+  <script src="./auth-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const KEY = 'aniverse-tracker-v1';
+    const api = 'https://graphql.anilist.co';
+    const fallback = [
+      {mal_id: 16498, title:'Attack on Titan', title_english:'Attack on Titan', episodes:25, score:8.5, year:2013, type:'TV', images:{jpg:{large_image_url:'https://cdn.myanimelist.net/images/anime/10/47347l.jpg'}}, synopsis:'Centuries ago, mankind was slaughtered to near extinction by monstrous humanoid creatures called titans.'},
+      {mal_id: 21, title:'One Piece', title_english:'One Piece', episodes:1122, score:8.7, year:1999, type:'TV', images:{jpg:{large_image_url:'https://cdn.myanimelist.net/images/anime/1244/138851l.jpg'}}, synopsis:'Monkey D. Luffy sets off to find the legendary treasure known as the One Piece and become King of the Pirates.'},
+      {mal_id: 52991, title:'Frieren: Beyond Journey’s End', title_english:'Frieren: Beyond Journey’s End', episodes:28, score:9.3, year:2023, type:'TV', images:{jpg:{large_image_url:'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg'}}, synopsis:'An elf mage begins a journey to understand the human connections left behind by her heroic party.'},
+      {mal_id: 38000, title:'Demon Slayer', title_english:'Demon Slayer: Kimetsu no Yaiba', episodes:26, score:8.5, year:2019, type:'TV', images:{jpg:{large_image_url:'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg'}}, synopsis:'After his family is attacked, Tanjiro sets out to turn his sister back into a human and defeat demons.'}
+    ];
+    let library = [];
+    let supabaseClient = null;
+    let currentUser = null;
+    let activeUserId = null;
+    let librarySaveTimer = null;
+    let authMode = 'signin';
+    let enteringUser = null;
+    let recoveringPassword = false;
+    let discover = [...fallback];
+    let releaseEvents = [];
+    let activeFilter = 'all';
+    let searching = false;
+    const $ = (q) => document.querySelector(q);
+    const safe = (str='') => String(str).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const poster = (a) => a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '';
+    const showToast = (message) => { const t=$('#toast'); t.textContent=message; t.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>t.classList.remove('show'), 2400); };
+    const labelStatus = s => ({watching:'Watching',planning:'Plan to watch',completed:'Completed'})[s] || s;
+    const getTimeGreeting = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'; };
+    function save() {
+      if(!currentUser || !supabaseClient)return;
+      const snapshot=JSON.stringify(library);
+      localStorage.setItem(`${KEY}:${currentUser.id}`,snapshot);
+      clearTimeout(librarySaveTimer);
+      const userId=currentUser.id;
+      librarySaveTimer=setTimeout(()=>flushLibrarySave(userId),450);
+    }
+    function downloadLibrary() { const payload={app:'ani.atlas',version:1,exportedAt:new Date().toISOString(),library}; const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=`ani-atlas-library-${new Date().toISOString().slice(0,10)}.json`; link.click(); URL.revokeObjectURL(url); showToast(`${library.length} anime exported.`); }
+    function sanitizeImportedEntry(item) { if(!item || typeof item!=='object' || !item.id || !item.title)return null; const status=['watching','planning','completed'].includes(item.status)?item.status:'planning'; return { id:item.id, title:String(item.title), original:String(item.original||item.title), image:String(item.image||''), episodes:Math.max(0,Number(item.episodes)||0), airedEpisodes:Math.max(0,Number(item.airedEpisodes)||0), isOngoing:Boolean(item.isOngoing), nextEpisode:item.nextEpisode||null, watched:Math.max(0,Number(item.watched)||0), status, score:item.score??'—', year:item.year??'—', type:String(item.type||'TV'), synopsis:String(item.synopsis||'No description available yet.'), added:Number(item.added)||Date.now(), seasons:Array.isArray(item.seasons)?item.seasons:undefined, seasonCount:Number(item.seasonCount)||undefined }; }
+    function importLibrary(file) { if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try { const payload=JSON.parse(reader.result); const entries=Array.isArray(payload)?payload:payload?.library; if(!Array.isArray(entries))throw Error(); const next=entries.map(sanitizeImportedEntry).filter(Boolean); if(!next.length && entries.length)throw Error(); library=next; save(); activeFilter='all'; renderAll(); refreshLibraryEpisodes(); showToast(`${next.length} anime imported to this browser.`); } catch { showToast('That file is not a valid ani.atlas library export.'); } }; reader.readAsText(file); }
+    const normalize = (a, status='planning') => ({ id:a.mal_id || a.id, title:a.title_english || a.title, original:a.title, image:poster(a), episodes: Number(a.episodes)||0, airedEpisodes:Number(a.airedEpisodes)||0, isOngoing:!!a.isOngoing, nextEpisode:a.nextEpisode||null, watched:0, status, score:a.score||'—', year:a.year || a.aired?.prop?.from?.year || '—', type:a.type || 'TV', synopsis:a.synopsis || 'No description available yet.', added:Date.now() });
+    const fromAniList = a => ({ mal_id:a.id, title:a.title?.romaji || a.title?.english || 'Untitled', title_english:a.title?.english || a.title?.romaji || 'Untitled', episodes:a.episodes, airedEpisodes:a.status==='RELEASING' ? Math.max(0,(a.nextAiringEpisode?.episode||1)-1) : Number(a.episodes)||0, isOngoing:a.status==='RELEASING', nextEpisode:a.nextAiringEpisode?.episode||null, score:a.averageScore ? (a.averageScore/10).toFixed(1) : '—', year:a.seasonYear || a.startDate?.year || '—', type:a.format || 'TV', images:{jpg:{large_image_url:a.coverImage?.extraLarge || a.coverImage?.large || a.coverImage?.medium || ''}}, synopsis:(a.description || 'No description available yet.').replace(/<[^>]+>/g,'').replace(/&quot;/g,'\"').replace(/&#039;/g,"'").replace(/&amp;/g,'&') });
+    const airedCount = a => a.isOngoing ? Math.max(Number(a.airedEpisodes)||0,Number(a.watched)||0) : Number(a.episodes)||0;
+    const episodeSummary = a => a.isOngoing ? `${airedCount(a)} aired` : `${a.episodes||'?'} eps`;
+    const defaultLibrary = () => [normalize(fallback[0],'watching'), normalize(fallback[2],'planning'), {...normalize(fallback[3],'completed'),watched:26}];
+    function initialize() {
+      const config=window.ANI_ATLAS_SUPABASE||{};
+      const configured=typeof config.url==='string' && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url) && typeof config.publishableKey==='string' && config.publishableKey.length>20;
+      if(!configured || !window.supabase?.createClient) {
+        $('#authConfigNotice').hidden=false;
+        $('#authConfigNotice').textContent='Account access needs a Supabase project. Add its project URL and publishable key in auth-config.js to enable sign in.';
+        $('#loading').classList.add('done');
+        return;
+      }
+      supabaseClient=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      const authParams=new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.replace(/^#/,'')}`);
+      if(authParams.get('type')==='recovery'){recoveringPassword=true;setAuthMode('recovery');}
+      supabaseClient.auth.onAuthStateChange((event,session)=>{ setTimeout(()=>{ if(event==='PASSWORD_RECOVERY'){recoveringPassword=true;setAuthMode('recovery');return;} if(session?.user&&!recoveringPassword)enterApp(session.user); else if(event==='SIGNED_OUT')lockApp(); },0); });
+      supabaseClient.auth.getSession().then(({data,error})=>{
+        if(error)showAuthMessage('Could not restore your session. Please sign in again.');
+        if(data?.session?.user&&recoveringPassword)setAuthMode('recovery');
+        else if(data?.session?.user)enterApp(data.session.user);
+        else $('#loading').classList.add('done');
+      }).catch(()=>{ $('#loading').classList.add('done'); showAuthMessage('Could not connect to the account service. Try again.'); });
+    }
+    async function enterApp(user) {
+      if(!user || activeUserId===user.id || enteringUser===user.id)return;
+      enteringUser=user.id;
+      try {
+        const {data,error}=await supabaseClient.from('user_libraries').select('library').eq('user_id',user.id).maybeSingle();
+        if(error)throw error;
+        currentUser=user;
+        activeUserId=user.id;
+        if(Array.isArray(data?.library)) library=data.library.map(sanitizeImportedEntry).filter(Boolean);
+        else {
+          const oldLibrary=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}})();
+          library=Array.isArray(oldLibrary)&&oldLibrary.length&&window.confirm('A watchlist from this browser was found. Copy it into this account? Choose Cancel to start with the sample library.') ? oldLibrary.map(sanitizeImportedEntry).filter(Boolean) : defaultLibrary();
+          await saveLibraryNow();
+        }
+        $('#profileEmail').textContent=user.email||'Your account';
+        $('#profileAvatar').textContent=(user.email||'A').trim().charAt(0).toUpperCase();
+        $('#greeting').textContent=getTimeGreeting();
+        $('#today').textContent = new Intl.DateTimeFormat('en', {weekday:'long',month:'long',day:'numeric'}).format(new Date()) + ' · Your next story is waiting.';
+        renderAll(); fetchDiscover(); fetchReleaseRadar(); refreshLibraryEpisodes(); scheduleDailyRefresh();
+        $('#shell').removeAttribute('inert');
+        $('#shell').setAttribute('aria-hidden','false');
+        $('#authGate').classList.add('leaving');
+        $('#shell').classList.add('revealing');
+        $('#loading').classList.add('done');
+        document.body.classList.add('app-ready');
+        setTimeout(()=>{ if(activeUserId===user.id)$('#authGate').hidden=true; },520);
+      } catch(error) {
+        currentUser=null; activeUserId=null; library=[];
+        showAuthMessage(error.message?.includes('user_libraries')?'Account storage is not set up yet. Run the SQL in supabase/schema.sql, then try again.':'Could not load your library. Check your connection and database setup.');
+        $('#loading').classList.add('done');
+      } finally { enteringUser=null; }
+    }
+    async function flushLibrarySave(userId=currentUser?.id) {
+      clearTimeout(librarySaveTimer);
+      if(!currentUser || !supabaseClient || currentUser.id!==userId)return false;
+      const snapshot=JSON.parse(JSON.stringify(library));
+      localStorage.setItem(`${KEY}:${userId}`,JSON.stringify(snapshot));
+      const {error}=await supabaseClient.from('user_libraries').upsert({user_id:userId,library:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(error){showToast('Could not sync right now. Your changes are saved on this device.');return false;}
+      return true;
+    }
+    async function saveLibraryNow() { if(!currentUser)return; const saved=await flushLibrarySave(currentUser.id); if(!saved)throw Error('Could not save the starter library.'); }
+    function lockApp() {
+      activeUserId=null; currentUser=null; library=[];
+      $('#shell').setAttribute('inert',''); $('#shell').setAttribute('aria-hidden','true');
+      $('#shell').classList.remove('revealing'); $('#authGate').hidden=false; $('#authGate').classList.remove('leaving');
+      $('#profileEmail').textContent='Anime adventurer'; $('#profileAvatar').textContent='A';
+      $('#authPassword').value=''; $('#authConfirm').value='';
+      document.body.classList.remove('app-ready');
+    }
+    function showAuthMessage(message,success=false) { const box=$('#authMessage'); box.textContent=message; box.classList.toggle('show',Boolean(message)); box.classList.toggle('success',success); }
+    function setAuthMode(mode) {
+      authMode=['signup','recovery'].includes(mode)?mode:'signin';
+      const signingUp=authMode==='signup', recovering=authMode==='recovery';
+      $('#authTabs').hidden=recovering;
+      $('#signInTab').classList.toggle('active',!signingUp); $('#signUpTab').classList.toggle('active',signingUp);
+      $('#signInTab').setAttribute('aria-selected',String(!signingUp)); $('#signUpTab').setAttribute('aria-selected',String(signingUp));
+      $('#signupFields').hidden=!(signingUp||recovering); $('#authConfirm').required=signingUp||recovering;
+      $('#authPassword').autocomplete=signingUp||recovering?'new-password':'current-password';
+      $('#authHeading').textContent=recovering?'Choose a new password.':signingUp?'Make room for your next favorite.':'Your anime shelf awaits.';
+      $('#authDescription').textContent=recovering?'Update your password to get back to your personal library.':signingUp?'Create an account to keep your watchlist with you on every device.':'Sign in to open your personal library. Your watchlist stays with your account.';
+      $('#authSubmit').textContent=recovering?'Update password':signingUp?'Create account':'Sign in';
+      $('#authFoot').innerHTML=signingUp||recovering?'Your library is private to your account.':'<button type="button" class="auth-link" id="forgotPassword">Forgot password?</button><br />Your library is private to your account.';
+      if(!signingUp&&!recovering)$('#forgotPassword').addEventListener('click',sendPasswordReset,{once:true});
+      showAuthMessage('');
+    }
+    async function submitAuth(event) {
+      event.preventDefault(); showAuthMessage('');
+      if(!supabaseClient){showAuthMessage('Account access is not configured yet.');return;}
+      const email=$('#authEmail').value.trim(),password=$('#authPassword').value;
+      if(['signup','recovery'].includes(authMode) && password!==$('#authConfirm').value){showAuthMessage('The passwords do not match.');return;}
+      const submit=$('#authSubmit'); submit.disabled=true; submit.textContent=authMode==='signup'?'Creating account…':'Signing in…';
+      try {
+        if(authMode==='recovery') {
+          const {error}=await supabaseClient.auth.updateUser({password});
+          if(error)throw error;
+          recoveringPassword=false;
+          const {data,error:userError}=await supabaseClient.auth.getUser();
+          if(userError)throw userError;
+          $('#authPassword').value=''; $('#authConfirm').value='';
+          await enterApp(data.user);
+          showToast('Password updated. Welcome back.');
+        } else if(authMode==='signup') {
+          const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+          if(error)throw error;
+          if(data.session?.user)await enterApp(data.session.user);
+          else showAuthMessage('Check your email for a confirmation link, then return here to sign in.',true);
+        } else {
+          const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+          if(error)throw error;
+          await enterApp(data.user);
+        }
+      } catch(error) { showAuthMessage(authErrorMessage(error)); }
+      finally { submit.disabled=false; submit.textContent=authMode==='signup'?'Create account':'Sign in'; }
+    }
+    function authErrorMessage(error) {
+      const message=String(error?.message||'');
+      if(/invalid login credentials/i.test(message))return 'Email or password is incorrect.';
+      if(/password should be at least|weak password/i.test(message))return 'Choose a stronger password with at least 12 characters.';
+      if(/user already registered/i.test(message))return 'An account already uses that email. Try signing in instead.';
+      return message||'Account request failed. Please try again.';
+    }
+    async function sendPasswordReset() {
+      const email=$('#authEmail').value.trim();
+      if(!email){showAuthMessage('Enter your email address first, then choose Forgot password.');return;}
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+      showAuthMessage(error?authErrorMessage(error):'If an account exists for that email, a password reset link is on its way.',!error);
+    }
+    async function signOut() { if(!supabaseClient)return; await flushLibrarySave(); const {error}=await supabaseClient.auth.signOut(); if(error)showToast('Could not sign out. Please try again.'); }
+    function renderAll() { renderStats(); renderLibrary(); renderHero(); renderDiscover(); renderReleaseRadar(); }
+    function renderStats() {
+      const watching=library.filter(a=>a.status==='watching'), completed=library.filter(a=>a.status==='completed');
+      const eps=library.reduce((sum,a)=>sum+(+a.watched||0),0); const totalPossible=completed.reduce((sum,a)=>sum+(+a.episodes||0),0);
+      $('#totalStat').textContent=library.length; $('#watchingStat').textContent=watching.length; $('#episodeStat').textContent=eps; $('#completionStat').textContent=totalPossible ? Math.round(completed.reduce((sum,a)=>sum+Math.min(a.watched,a.episodes||a.watched),0)/totalPossible*100)+'%' : '0%';
+      $('#libraryCount').textContent=library.length; $('#watchingCount').textContent=watching.length; $('#watchedHours').textContent=Math.round(eps*24/60)+' hours watched';
+    }
+    function renderHero() {
+      const next=library.find(a=>a.status==='watching' && (!a.episodes || a.watched<a.episodes));
+      if(next) { $('#nextEpisode').textContent=`NEXT UP · EPISODE ${next.watched+1}${next.episodes?' OF '+next.episodes:''}`; $('#heroTitle').textContent=next.title; $('#heroText').textContent=next.synopsis.length>170?next.synopsis.slice(0,170)+'…':next.synopsis; $('#heroAction').textContent='Continue watching'; $('#heroAction').onclick=()=>bump(next.id,1); }
+      else { $('#nextEpisode').textContent='READY WHEN YOU ARE'; $('#heroTitle').textContent='Every episode is a tiny escape.'; $('#heroText').textContent='Build your personal library, stay on top of ongoing series, and never lose a recommendation again.'; $('#heroAction').textContent='Explore anime'; $('#heroAction').onclick=()=>$('#discover').scrollIntoView({behavior:'smooth',block:'center'}); }
+    }
+    function renderLibrary() {
+      const list= activeFilter==='all' ? library : library.filter(a=>a.status===activeFilter);
+      const labels={all:['Your library','A home for every world you want to visit.'],watching:['Currently watching','Keep the momentum going — one episode at a time.'],planning:['Plan to watch','A carefully curated queue for future you.'],completed:['Completed','The stories that stayed with you.']};
+      $('#sectionTitle').textContent=labels[activeFilter][0]; $('#sectionSub').textContent=labels[activeFilter][1];
+      $('#library').innerHTML = list.length ? list.map((a,i) => card(a,i)).join('') : `<div class="empty"><strong>Your ${labelStatus(activeFilter).toLowerCase()} list is clear.</strong>Search the anime catalogue above to add something new.</div>`;
+    }
+    function card(a,i) { const total=a.isOngoing ? airedCount(a) : a.episodes||'?'; const pct=total ? Math.min(100,Math.round(a.watched/total*100)) : 0; const episodeText=a.isOngoing ? `Episode ${a.watched} / ${total} aired` : `Episode ${a.watched} / ${total}`; return `<article class="anime-card" style="animation-delay:${i*45}ms"><div class="poster"><img src="${safe(a.image)}" alt="${safe(a.title)} cover" loading="lazy" onerror="this.style.opacity='.15'"><span class="status-pill ${a.status}">${labelStatus(a.status)}</span><button class="more" onclick="openDetails(${a.id})" title="Anime details">•••</button></div><div class="card-body"><h3 class="anime-title">${safe(a.title)}</h3><div class="anime-meta">${safe(a.type)} · ${safe(a.year)} · ★ ${safe(a.score)}</div><div class="progress-label"><span>${episodeText}</span><button onclick="openDetails(${a.id})">Details</button></div><div class="bar"><span style="width:${pct}%"></span></div><div class="card-actions"><select class="status-select" onchange="setStatus(${a.id},this.value)" aria-label="Status for ${safe(a.title)}"><option value="watching" ${a.status==='watching'?'selected':''}>Watching</option><option value="planning" ${a.status==='planning'?'selected':''}>Plan to watch</option><option value="completed" ${a.status==='completed'?'selected':''}>Completed</option></select><div class="ep-step"><button onpointerdown="startEpisodeHold(event,${a.id},-1)" onclick="episodeButtonClick(${a.id},-1)" aria-label="Previous episode. Hold to fast reverse">−</button><span>${a.watched}</span><button onpointerdown="startEpisodeHold(event,${a.id},1)" onclick="episodeButtonClick(${a.id},1)" aria-label="Next episode. Hold to fast forward">+</button></div></div></div></article>`; }
+    function renderDiscover() { $('#discoverRow').innerHTML=discover.slice(0,3).map(a=>`<button class="quick-add" data-anime="${encodeURIComponent(JSON.stringify(a))}" onclick="addFromData(this.dataset.anime)"><img src="${safe(poster(a))}" alt="" loading="lazy" onerror="this.style.opacity='.15'"><span class="quick-add-content"><strong>${safe(a.title_english||a.title)}</strong><span>${safe(a.type||'TV')} · ${episodeSummary(a)} · ★ ${a.score||'—'}</span><em>+ Add to library</em></span></button>`).join(''); }
+    function renderReleaseRadar() { const grid=$('#releaseGrid'); if(!releaseEvents.length){ grid.innerHTML='<div class="release-empty">No confirmed releases in the next 24 hours. Check back tomorrow for the fresh schedule.</div>'; return; } grid.innerHTML=releaseEvents.slice(0,6).map(event=>{const a=event.anime; const episodeText=event.episode===1?'New series premiere':`Episode ${event.episode} releases`; return `<article class="release-card"><img src="${safe(poster(a))}" alt="${safe(a.title)} cover" loading="lazy" onerror="this.style.opacity='.15'"><div class="release-copy"><span class="release-time">${safe(formatAiringTime(event.airingAt))}</span><strong>${safe(a.title)}</strong><p>${episodeText}</p></div><button class="release-add" data-anime="${encodeURIComponent(JSON.stringify(a))}" onclick="addFromData(this.dataset.anime)" title="Add to library">+</button></article>`;}).join(''); }
+    function selectFilter(filter) { activeFilter=filter; document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active', b.dataset.filter===filter)); renderLibrary(); $('#librarySection').scrollIntoView({behavior:'smooth',block:'start'}); }
+    function setStatus(id,status) { const a=library.find(a=>a.id===id); if(!a)return; a.status=status; if(status==='completed' && a.episodes) a.watched=a.episodes; save(); renderAll(); showToast(`${a.title} moved to ${labelStatus(status).toLowerCase()}.`); }
+    function bump(id,delta) { const a=library.find(a=>a.id===id); if(!a)return; const ceiling=a.isOngoing ? (airedCount(a)||9999) : (a.episodes||9999); a.watched=Math.max(0,Math.min(ceiling,(+a.watched||0)+delta)); if(!a.isOngoing && a.episodes && a.watched===a.episodes) a.status='completed'; else if(a.watched>0 && a.status==='planning') a.status='watching'; save(); renderAll(); if(delta>0)showToast(a.status==='completed'?`Completed ${a.title}! ✦`:`Episode ${a.watched} logged.`); }
+    let holdDelay, holdInterval, suppressEpisodeClick=false;
+    function stopEpisodeHold() { clearTimeout(holdDelay); clearInterval(holdInterval); if(suppressEpisodeClick) setTimeout(()=>{suppressEpisodeClick=false;},0); }
+    function startEpisodeHold(event,id,delta) { if(event.button!==undefined && event.button!==0)return; event.preventDefault(); stopEpisodeHold(); suppressEpisodeClick=true; bump(id,delta); holdDelay=setTimeout(()=>{holdInterval=setInterval(()=>bump(id,delta),105);},360); }
+    function episodeButtonClick(id,delta) { if(suppressEpisodeClick){suppressEpisodeClick=false;return;} bump(id,delta); }
+    function addAnime(a,status='planning') { const entry=normalize(a,status); const existing=library.find(x=>x.id===entry.id); if(existing) { showToast(`${entry.title} is already in your library.`); return existing; } library.unshift(entry); save(); activeFilter='all'; renderAll(); showToast(`${entry.title} added to your library.`); return entry; }
+    function addFromData(encoded) { try{return addAnime(JSON.parse(decodeURIComponent(encoded)));}catch{showToast('Could not add that anime.');return null;} }
+    function selectAnime(encoded) { const anime=addFromData(encoded); clearSearch(); if(anime) openDetails(anime.id); }
+    function removeAnime(id) { const a=library.find(a=>a.id===id); library=library.filter(a=>a.id!==id); save(); closeModal(); renderAll(); showToast(`${a?.title||'Anime'} removed from your library.`); }
+    function renderDetails(a) { const total=a.isOngoing ? `${airedCount(a)} aired` : a.episodes||'Unknown'; const seasonInfo=a.seasons ? `${a.seasonCount || 1} connected ${a.seasonCount===1?'season':'seasons'}` : a.seasonError ? 'Season guide unavailable' : 'Checking related seasons…'; const current=`<button class="season-item current" title="Selected series"><img src="${safe(a.image)}" alt=""><div><b>SELECTED</b><small>${safe(a.title)} · ${episodeSummary(a)}</small></div></button>`; const related=(a.seasons||[]).map(s=>`<button class="season-item ${s.relation.toLowerCase()}" data-anime="${encodeURIComponent(JSON.stringify(s))}" onclick="selectAnime(this.dataset.anime)" title="Open ${safe(s.title)}"><img src="${safe(poster(s))}" alt=""><div><b class="season-relation">${safe(s.relation)}</b><small>${safe(s.title)} · ${episodeSummary(s)}</small></div></button>`).join(''); const guide=a.seasons||a.seasonError?`<div class="season-guide"><div class="season-guide-head"><strong>Prequel · Sequel guide</strong><span>${seasonInfo}</span></div><div class="season-list">${current}${related}</div></div>`:`<div class="season-guide"><div class="season-guide-head"><strong>Prequel · Sequel guide</strong><span>${seasonInfo}</span></div><div class="season-loading">Loading linked seasons and live episode counts…</div></div>`; $('#modal').innerHTML=`<button class="close" onclick="closeModal()">×</button><div class="modal-cover"><img src="${safe(a.image)}" alt=""></div><div class="modal-content"><img class="modal-poster" src="${safe(a.image)}" alt="${safe(a.title)} poster"><div class="modal-title"><h2>${safe(a.title)}</h2><span>${safe(a.original && a.original!==a.title ? a.original+' · ' : '')}${safe(a.type)} · ${safe(a.year)}</span></div><p>${safe(a.synopsis)}</p><div class="modal-grid"><div class="modal-stat"><small>YOUR PROGRESS</small><b>${a.watched} / ${total}</b></div><div class="modal-stat"><small>CATALOGUE SCORE</small><b>★ ${safe(a.score)}</b></div><div class="modal-stat"><small>STATUS</small><b>${labelStatus(a.status)}</b></div></div>${guide}<div class="modal-actions"><button class="button" onclick="bump(${a.id},1);openDetails(${a.id})">Log next episode</button><button class="button secondary" onclick="setStatus(${a.id},'completed');openDetails(${a.id})">Mark complete</button><button class="button secondary" onclick="removeAnime(${a.id})">Remove</button></div></div>`; }
+    async function openDetails(id) { const a=library.find(x=>x.id===id); if(!a)return; a.seasonError=false; renderDetails(a); $('#modalBackdrop').classList.add('show'); try { const details=await fetchSeriesDetails(a.id); Object.assign(a,details.current); a.seasons=details.seasons; a.seasonCount=details.seasonCount; save(); if($('#modalBackdrop').classList.contains('show'))renderDetails(a); } catch(e) { a.seasonError=true; if($('#modalBackdrop').classList.contains('show'))renderDetails(a); } }
+    function closeModal() { $('#modalBackdrop').classList.remove('show'); }
+    const catalogueQuery = `query ($search: String, $perPage: Int, $sort: [MediaSort]) { Page(page: 1, perPage: $perPage) { media(search: $search, type: ANIME, isAdult: false, sort: $sort) { id title { romaji english native } episodes status nextAiringEpisode { episode airingAt } averageScore seasonYear startDate { year } format description(asHtml: false) coverImage { extraLarge large medium } } } }`;
+    async function catalogueSearch(search, perPage=6, sort=['POPULARITY_DESC']) { const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:catalogueQuery,variables:{search,perPage,sort}})}); if(!res.ok)throw Error(); const json=await res.json(); return (json.data?.Page?.media || []).map(fromAniList); }
+    async function fetchDiscover() { try { const items=await catalogueSearch(null,6,['POPULARITY_DESC']); if(items.length){discover=items;renderDiscover();} } catch(e) { renderDiscover(); } }
+    const seriesDetailQuery = `query ($id: Int) { Media(id: $id, type: ANIME) { id title { romaji english native } episodes status nextAiringEpisode { episode airingAt } averageScore seasonYear startDate { year } format description(asHtml: false) coverImage { extraLarge large medium } relations { edges { relationType node { id title { romaji english native } episodes status nextAiringEpisode { episode airingAt } averageScore seasonYear startDate { year } format description(asHtml: false) coverImage { extraLarge large medium } } } } } }`;
+    async function fetchSeriesDetails(id) { const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:seriesDetailQuery,variables:{id}})}); if(!res.ok)throw Error(); const json=await res.json(); const media=json.data?.Media; const edges=media?.relations?.edges||[]; const seasons=edges.filter(edge=>['PREQUEL','SEQUEL'].includes(edge.relationType) && edge.node?.format!=='MUSIC').map(edge=>({...fromAniList(edge.node),relation:edge.relationType})).sort((a,b)=>a.relation==='PREQUEL'&&b.relation!=='PREQUEL'?-1:a.relation!== 'PREQUEL'&&b.relation==='PREQUEL'?1:0); const live=fromAniList(media); return {current:{episodes:live.episodes||0,airedEpisodes:live.airedEpisodes,isOngoing:live.isOngoing,nextEpisode:live.nextEpisode},seasons,seasonCount:1+new Set(seasons.map(s=>s.mal_id)).size}; }
+    const libraryRefreshQuery = `query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id episodes status nextAiringEpisode { episode airingAt } } } }`;
+    async function refreshLibraryEpisodes() { const ids=library.slice(0,50).map(a=>Number(a.id)).filter(Number.isFinite); if(!ids.length)return; try { const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:libraryRefreshQuery,variables:{ids}})}); if(!res.ok)throw Error(); const json=await res.json(); const updates=new Map((json.data?.Page?.media||[]).map(item=>[item.id,fromAniList(item)])); let changed=false; library=library.map(a=>{const live=updates.get(Number(a.id)); if(!live)return a; const next={...a,episodes:live.episodes||a.episodes,airedEpisodes:live.airedEpisodes,isOngoing:live.isOngoing,nextEpisode:live.nextEpisode}; changed ||= next.episodes!==a.episodes || next.airedEpisodes!==a.airedEpisodes || next.isOngoing!==a.isOngoing; return next;}); if(changed){save();renderAll();} } catch(e) { /* Existing saved progress remains available offline. */ } }
+    const releaseQuery = `query ($start: Int, $end: Int) { Page(page: 1, perPage: 12) { airingSchedules(airingAt_greater: $start, airingAt_lesser: $end, sort: TIME) { airingAt episode media { id title { romaji english native } episodes status nextAiringEpisode { episode airingAt } averageScore seasonYear startDate { year } format description(asHtml: false) coverImage { extraLarge large medium } } } } }`;
+    const formatAiringTime = time => { const d=new Date(time*1000), now=new Date(), tomorrow=new Date(now); tomorrow.setDate(now.getDate()+1); const day=d.toDateString()===now.toDateString()?'Today':d.toDateString()===tomorrow.toDateString()?'Tomorrow':new Intl.DateTimeFormat('en',{month:'short',day:'numeric'}).format(d); return `${day} · ${new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit'}).format(d)}`; };
+    async function fetchReleaseRadar() { $('#releaseSub').textContent='Updating episode drops and premieres…'; const now=Math.floor(Date.now()/1000); try { const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:releaseQuery,variables:{start:now-14400,end:now+86400}})}); if(!res.ok)throw Error(); const json=await res.json(); releaseEvents=(json.data?.Page?.airingSchedules||[]).map(s=>({airingAt:s.airingAt,episode:s.episode,anime:fromAniList(s.media)})); $('#releaseSub').textContent=`Live schedule · refreshed ${new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit'}).format(new Date())}`; renderReleaseRadar(); } catch(e) { $('#releaseSub').textContent='Release schedule is temporarily unavailable.'; renderReleaseRadar(); } }
+    function scheduleDailyRefresh() { const now=new Date(), next=new Date(now); next.setHours(24,2,0,0); setTimeout(()=>{ fetchReleaseRadar(); fetchDiscover(); refreshLibraryEpisodes(); setInterval(()=>{fetchReleaseRadar();fetchDiscover();refreshLibraryEpisodes();},86400000); },next-now); }
+    let searchTimer;
+    $('#search').addEventListener('input', e=>{ clearTimeout(searchTimer); const q=e.target.value.trim(); if(q.length<2){$('#searchResults').classList.remove('show');return;} searchTimer=setTimeout(()=>searchAnime(q),350); });
+    async function searchAnime(q) { const container=$('#searchResults'); const google=`https://www.google.com/search?q=${encodeURIComponent(q+' anime episode guide')}`; container.classList.add('show'); container.innerHTML='<div style="padding:14px;color:#aaa7bd;font-size:12px">Searching the anime catalogue…</div>'; try{ const items=await catalogueSearch(q); const googleLink=`<a class="google-row" href="${google}" target="_blank" rel="noopener">Not here? <b>Search Google</b> for episode guides and source pages ↗</a>`; if(!items.length){container.innerHTML='<div style="padding:14px;color:#aaa7bd;font-size:12px">No exact anime match found.</div>'+googleLink;return;} container.innerHTML=items.map(a=>`<button class="result" data-anime="${encodeURIComponent(JSON.stringify(a))}" onclick="selectAnime(this.dataset.anime)"><img src="${safe(poster(a))}" alt=""><span style="min-width:0"><span class="result-title">${safe(a.title_english||a.title)}</span><span class="result-meta">${safe(a.type||'TV')} · ${episodeSummary(a)} · ★ ${a.score||'—'}</span></span><span class="plus">+</span></button>`).join('')+googleLink; }catch(err){container.innerHTML=`<div style="padding:14px;color:#f7b0c9;font-size:12px">The catalogue is unavailable right now.</div><a class="google-row" href="${google}" target="_blank" rel="noopener"><b>Continue with Google Search</b> ↗</a>`;} }
+    function clearSearch(){ $('#search').value='';$('#searchResults').classList.remove('show'); }
+    document.addEventListener('click',e=>{ if(!e.target.closest('.search-wrap'))$('#searchResults').classList.remove('show'); if(e.target===$('#modalBackdrop'))closeModal(); });
+    document.addEventListener('pointerup',stopEpisodeHold); document.addEventListener('pointercancel',stopEpisodeHold); window.addEventListener('blur',stopEpisodeHold);
+    document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>selectFilter(b.dataset.filter))); $('#discoverNav').addEventListener('click',()=>$('#discover').scrollIntoView({behavior:'smooth'})); $('#refreshDiscover').addEventListener('click',()=>{showToast('Refreshing recommendations…');fetchDiscover();}); $('#refreshReleases').addEventListener('click',()=>{showToast('Checking the live release schedule…');fetchReleaseRadar();}); $('#exportLibrary').addEventListener('click',downloadLibrary); $('#importLibrary').addEventListener('change',e=>{importLibrary(e.target.files?.[0]);e.target.value='';});
+    $('#signInTab').addEventListener('click',()=>setAuthMode('signin')); $('#signUpTab').addEventListener('click',()=>setAuthMode('signup')); $('#authForm').addEventListener('submit',submitAuth); $('#signOutBtn').addEventListener('click',signOut); setAuthMode('signin');
+    window.openDetails=openDetails; window.closeModal=closeModal; window.bump=bump; window.startEpisodeHold=startEpisodeHold; window.episodeButtonClick=episodeButtonClick; window.setStatus=setStatus; window.addFromData=addFromData; window.selectAnime=selectAnime; window.removeAnime=removeAnime;
+    initialize();
+  </script>
+</body>
+</html>
