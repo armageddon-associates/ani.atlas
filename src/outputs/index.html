@@ -178,7 +178,7 @@
 </head>
 <body>
   <div class="app-bg"><div class="orb one"></div><div class="orb two"></div></div>
-  <section class="auth-gate" id="authGate" aria-label="Account access">
+  <section class="auth-gate" id="authGate" aria-label="Account access" hidden>
     <div class="auth-card">
       <div class="auth-brand"><span class="brand-mark"></span><span>ani.atlas</span></div>
       <div class="auth-intro"><h1 id="authHeading">Your anime shelf awaits.</h1><p id="authDescription">Sign in to open your personal library. Your watchlist stays with your account.</p></div>
@@ -308,7 +308,7 @@
         if(data?.session?.user&&recoveringPassword)setAuthMode('recovery');
         else if(data?.session?.user)enterApp(data.session.user);
         else $('#loading').classList.add('done');
-      }).catch(()=>{ $('#loading').classList.add('done'); showAuthMessage('Could not connect to the account service. Try again.'); });
+      }).catch(()=>{ $('#authGate').hidden=false; $('#loading').classList.add('done'); showAuthMessage('Could not connect to the account service. Try again.'); });
     }
     async function enterApp(user) {
       if(!user || activeUserId===user.id || enteringUser===user.id)return;
