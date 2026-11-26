@@ -176,6 +176,123 @@
     @media(max-width: 620px) { .library.view-modular,.library.view-immersive,.library.view-list{grid-template-columns:minmax(0,1fr)} .view-modular .anime-card{grid-template-columns:82px minmax(0,1fr)} .view-modular .poster,.view-list .poster{min-height:160px}.view-immersive .poster{height:285px}.view-list .anime-card{grid-template-columns:58px minmax(0,1fr)}.view-list .card-body{grid-template-columns:minmax(0,1fr);column-gap:0}.view-list .card-actions{grid-column:1;grid-row:auto;display:flex;margin-top:8px} }
     @media(max-width: 620px) { .shell{display:block} aside{height:auto; position:sticky; z-index:30; top:0; flex-direction:row; align-items:center; padding:10px 12px; border-right:0; border-bottom:1px solid var(--line)} .brand-stack{align-items:flex-start}.brand{padding:0}.brand span{display:inline}.premium-badge{display:inline-flex;margin-left:36px}.nav-label,.mini-profile{display:none} nav{margin-left:auto; display:flex; gap:2px; max-width:60vw; overflow-x:auto; scrollbar-width:none} nav::-webkit-scrollbar{display:none}.nav-item{padding:9px;flex:0 0 auto}.count{display:none}.topbar{align-items:flex-start}.search-wrap{min-width:0;width:48%} main{padding:23px 17px 45px}.hero{padding:27px 23px;min-height:255px}.hero-art{opacity:.52!important;width:78%!important;right:-45px!important}.hero p{max-width:330px}.summary{gap:8px;margin-bottom:30px}.stat{padding:11px}.stat strong{font-size:20px}.stat small{display:none}.section-head{align-items:flex-start;flex-direction:column}.controls{width:100%;overflow:auto}.filter{white-space:nowrap}.library{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:210px}.card-body{padding:10px}.card-actions{display:block}.status-select{width:100%}.ep-step{margin-top:7px;justify-content:space-between}.ep-step button{width:31px}.discovery-row,.release-grid{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}.modal-content{padding:0 18px 23px}.modal-grid{grid-template-columns:1fr 1fr 1fr}.quick-add:nth-child(n+3){display:none} }
   </style>
+  <style id="ani-atlas-stream-redesign">
+    :root { --ink:#f7f7f5; --muted:#a6a6a6; --panel:rgba(24,24,26,.96); --panel-solid:#1b1b1d; --line:rgba(255,255,255,.1); --pink:#f47521; --lavender:#ff9a43; --cyan:#ffc486; --gold:#ffc963; --bg:#09090b; --nav-width:255px; color-scheme:dark; }
+    html,body { background:#09090b; }
+    .app-bg { background:radial-gradient(ellipse at 72% 0%,rgba(244,117,33,.1),transparent 35%),#09090b; }
+    .orb { display:none; }
+    .shell { display:block; min-height:100vh; }
+    aside { position:sticky; top:0; z-index:40; display:flex; flex-direction:row; align-items:center; gap:20px; width:100%; height:auto; min-height:70px; padding:0 clamp(18px,4vw,68px); overflow-x:auto; border:0; border-bottom:1px solid var(--line); background:rgba(24,24,25,.97); backdrop-filter:blur(18px); scrollbar-width:none; }
+    aside::-webkit-scrollbar { display:none; }
+    .brand-stack { display:flex; flex-direction:row; align-items:center; gap:11px; flex:0 0 auto; }
+    .brand { padding:0; font-size:22px; letter-spacing:-1px; }
+    .brand-mark { background:linear-gradient(135deg,#ff8b29,#f15a24); box-shadow:0 5px 18px rgba(244,117,33,.25); }
+    .premium-badge { margin:0; color:#ffd18a; border-color:rgba(255,201,99,.35); background:rgba(255,201,99,.08); }
+    .nav-label { display:none; }
+    aside nav { display:flex; align-items:center; gap:3px; flex:0 0 auto; }
+    .nav-item { min-height:70px; padding:0 13px; border:0; border-bottom:2px solid transparent; border-radius:0; color:#c5c5c5; white-space:nowrap; font-size:13px; }
+    .nav-item:hover { color:#fff; background:rgba(255,255,255,.045); }
+    .nav-item.active { color:#fff; border-bottom-color:#f47521; background:transparent; }
+    .nav-item svg { flex:0 0 18px; }
+    .count { color:#ffb16c; background:rgba(244,117,33,.13); }
+    .mini-profile { margin:0 0 0 auto; padding:0; flex:0 0 auto; border:0; background:transparent; }
+    .mini-profile .avatar { background:#f47521; color:#161616; }
+    #signOutBtn { flex:0 0 auto; margin:0; padding:9px 0 9px 4px; color:#d3d3d3; font-size:12px; white-space:nowrap; }
+    #signOutBtn:hover { color:#ff9447; }
+    main { width:min(1720px,100%); max-width:none; padding:22px clamp(20px,4.15vw,72px) 72px; }
+    .topbar { align-items:center; gap:30px; }
+    .eyebrow { color:#ff8730; letter-spacing:1.15px; }
+    h1 { font-size:clamp(23px,2.3vw,32px); letter-spacing:-1px; }
+    .today { color:#aaa; font-size:13px; }
+    .search-wrap { width:min(34vw,390px); min-width:220px; }
+    #search { min-height:44px; padding-top:11px; padding-bottom:11px; border:1px solid #373739; border-radius:6px; background:#222224; }
+    #search:focus { border-color:#f47521; box-shadow:0 0 0 3px rgba(244,117,33,.14); }
+    .search-results { background:#1c1c1e; border-color:#3a3a3c; border-radius:8px; }
+    .hero { display:flex; align-items:center; min-height:420px; height:clamp(390px,39vw,540px); margin-top:20px; padding:clamp(28px,5vw,72px); border:0; border-radius:9px; background:#171719; box-shadow:none; }
+    .hero::before { inset:0; z-index:1; width:auto; height:auto; border-radius:0; background:linear-gradient(90deg,rgba(9,9,11,.98) 0%,rgba(9,9,11,.86) 30%,rgba(9,9,11,.3) 67%,rgba(9,9,11,.05) 100%),linear-gradient(0deg,rgba(9,9,11,.75),transparent 34%); }
+    .hero > * { z-index:2; }
+    .hero .hero-art { inset:0; z-index:0; width:auto; height:auto; opacity:1; }
+    .hero-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 28%; }
+    .hero-art img[hidden] { display:none; }
+    .hero-copy { width:min(54%,590px); }
+    .hero-copy .eyebrow { margin-bottom:13px; }
+    .hero h2 { max-width:570px; font-size:clamp(32px,4vw,54px); line-height:1.05; letter-spacing:-1.7px; }
+    .hero p { max-width:520px; color:#ddd; font-size:15px; line-height:1.65; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:11px; align-items:center; }
+    .hero-actions #heroDetails[hidden] { display:none; }
+    .hero-caption { right:26px; bottom:19px; color:#e9e9e9; font-size:10px; letter-spacing:1.1px; text-shadow:0 1px 8px #000; }
+    .button { min-height:44px; padding:11px 18px; border-radius:5px; color:#17120e; background:#f47521; box-shadow:none; }
+    .button:hover { background:#ff8b35; box-shadow:0 7px 20px rgba(244,117,33,.2); }
+    .button.secondary { color:#f2f2f2; border:1px solid rgba(255,255,255,.3); background:rgba(20,20,20,.62); }
+    .summary { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 42px; }
+    .stat { padding:13px 15px; border:1px solid #29292b; border-radius:7px; background:#151517; }
+    .stat:hover { transform:translateY(-1px); background:#1a1a1c; }
+    .stat-icon,.stat:nth-child(n) .stat-icon { color:#ff963e; background:rgba(244,117,33,.12); }
+    .stat strong { font-size:23px; }
+    .library-section,.release-section,.discover,.plans-section { scroll-margin-top:88px; }
+    .library-section,.release-section,.discover,.plans-section { margin-top:45px; }
+    .section-head { align-items:flex-end; gap:18px; margin-bottom:17px; }
+    .section-head h2 { margin-bottom:5px; font:700 clamp(21px,2vw,26px) "Space Grotesk"; letter-spacing:-.55px; }
+    .section-head p { margin:0; color:#9f9f9f; font-size:12px; }
+    .controls { gap:7px; }
+    .filter,.sort-control { min-height:36px; padding:8px 12px; border:1px solid #373739; border-radius:5px; color:#ddd; background:#1b1b1d; font-size:11px; }
+    .filter:hover,.filter.active { border-color:#f47521; color:#fff; background:rgba(244,117,33,.12); }
+    .sort-control { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+    .sort-control select { max-width:150px; border:0; outline:0; color:#fff; background:transparent; font-size:11px; }
+    .file-import { display:flex; align-items:center; cursor:pointer; }
+    .file-import input { display:none; }
+    .library.view-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:15px; overflow:visible; padding:3px 2px 14px; }
+    .library.view-immersive,.library.view-interactive { display:flex; gap:15px; overflow-x:auto; padding:3px 2px 14px; scroll-snap-type:x proximity; scrollbar-color:#454547 transparent; }
+    .library.view-grid .anime-card { min-width:0; }
+    .library.view-immersive .anime-card,.library.view-interactive .anime-card { flex:0 0 clamp(188px,17vw,232px); scroll-snap-align:start; }
+    .library.view-modular { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+    .library.view-modular .anime-card { display:grid; grid-template-columns:88px minmax(0,1fr); }
+    .library.view-modular .poster { height:auto; min-height:178px; }
+    .library.view-list { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+    .anime-card { border:1px solid #29292b; border-radius:7px; background:#171719; box-shadow:none; }
+    .anime-card:hover { transform:translateY(-3px); border-color:rgba(244,117,33,.6); box-shadow:0 12px 24px rgba(0,0,0,.3); }
+    .poster { height:auto; aspect-ratio:2 / 2.75; background:#222224; }
+    .poster::after { background:linear-gradient(transparent,rgba(0,0,0,.58)); }
+    .status-pill { top:9px; left:9px; padding:5px 8px; border-radius:4px; background:rgba(12,12,12,.8); }
+    .status-pill.watching { color:#ffad69; }
+    .more { top:8px; right:8px; border-radius:5px; background:rgba(12,12,12,.8); }
+    .card-body { padding:11px 12px 12px; }
+    .anime-title { font-size:13px; }
+    .anime-meta,.progress-label { color:#a7a7a7; font-size:10px; }
+    .progress-label button { color:#ff9a4e; }
+    .bar { height:4px; background:#363638; }
+    .bar span { background:#f47521; }
+    .status-select { border-radius:4px; border-color:#38383a; background:#202022; }
+    .ep-step { border-radius:4px; border-color:#38383a; background:#202022; }
+    .ep-step button { color:#ff9a4e; }
+    .empty { border-color:#414143; border-radius:7px; background:#151517; }
+    .discovery-row { display:flex; gap:13px; overflow-x:auto; padding:2px 2px 12px; scroll-snap-type:x proximity; }
+    .quick-add { flex:0 0 min(330px,82vw); border:1px solid #2d2d2f; border-radius:7px; background:#171719; scroll-snap-align:start; }
+    .quick-add:hover { border-color:rgba(244,117,33,.55); }
+    .quick-add em { color:#ff994d; }
+    .release-grid { display:flex; gap:12px; overflow-x:auto; padding:2px 2px 12px; }
+    .release-card { flex:0 0 min(310px,84vw); border:1px solid #2d2d2f; border-radius:7px; background:#171719; }
+    .release-card:hover { border-color:rgba(244,117,33,.55); }
+    .release-add { border-color:rgba(244,117,33,.55); color:#ff994d; background:rgba(244,117,33,.1); }
+    .release-add:hover { color:#151515; background:#f47521; }
+    .release-empty { min-width:100%; border-color:#373739; border-radius:7px; }
+    .plans-section { padding-top:8px; }
+    .plan-card { border-color:#2d2d2f; border-radius:7px; background:#171719; }
+    .plan-card.featured { border-color:#f47521; }
+    .plan-tag { color:#ff9849; }
+    .modal { border-radius:9px; background:#1b1b1d; }
+    .modal-cover::after { background:linear-gradient(transparent,#1b1b1d); }
+    .toast { color:#17120e; background:#f4f1ed; }
+    .auth-gate { background:radial-gradient(ellipse at 12% 12%,rgba(244,117,33,.15),transparent 40%),rgba(9,9,11,.97); }
+    .auth-card { border-radius:9px; background:rgba(27,27,29,.97); }
+    .auth-tab.active { background:rgba(244,117,33,.16); box-shadow:inset 0 0 0 1px rgba(244,117,33,.3); }
+    .auth-field input:focus { border-color:#f47521; box-shadow:0 0 0 3px rgba(244,117,33,.14); }
+    @media(max-width:1120px) { aside { gap:12px; padding-inline:18px; }.nav-item { padding-inline:9px; font-size:12px; }.brand { font-size:20px; }.mini-profile { margin-left:auto; } main { padding-inline:24px; } }
+    @media(max-width:900px) { aside { --nav-width:auto; height:auto; min-height:64px; padding:0 15px; gap:9px; }.brand-stack { gap:7px; }.brand { padding:0; }.brand span,.premium-badge,.nav-item .nav-text,.mini-profile > div { display:initial; }.premium-badge { display:inline-block; }.nav-label { display:none; } aside nav { display:flex; gap:1px; }.nav-item { min-height:64px; padding:0 9px; justify-content:center; }.count { display:none; }.mini-profile { display:flex; margin-left:auto; padding:0; }.mini-profile .avatar { display:grid; }.mini-profile > div { display:none; } #signOutBtn { margin-left:2px; } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }.plan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:700px) { aside { justify-content:flex-start; }.brand { font-size:18px; }.brand-mark { width:23px; height:23px; }.nav-item { min-height:60px; padding:0 8px; font-size:11px; }.nav-item .nav-text { display:inline; }.mini-profile { margin-left:auto; }.topbar { align-items:stretch; flex-direction:column; gap:14px; }.search-wrap { width:100%; min-width:0; }.hero { min-height:350px; height:410px; margin-top:14px; padding:28px 23px; }.hero::before { background:linear-gradient(90deg,rgba(9,9,11,.94),rgba(9,9,11,.65) 64%,rgba(9,9,11,.2)),linear-gradient(0deg,rgba(9,9,11,.7),transparent 50%); }.hero-copy { width:min(100%,510px); }.hero h2 { font-size:clamp(30px,8vw,42px); }.hero p { max-width:410px; font-size:13px; }.hero-caption { display:none; }.summary { gap:8px; margin-bottom:30px; }.stat { padding:11px; }.stat strong { font-size:21px; }.stat small { display:none; }.section-head { align-items:flex-start; flex-direction:column; }.controls { width:100%; flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; }.sort-control { flex:0 0 auto; }.library.view-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }.library.view-immersive .anime-card,.library.view-interactive .anime-card { flex-basis:190px; }.library.view-modular { grid-template-columns:1fr; }.library.view-modular .anime-card { grid-template-columns:82px minmax(0,1fr); }.library.view-modular .poster { min-height:160px; }.plan-grid { grid-template-columns:1fr; } main { padding:18px 16px 48px; }.library-section,.release-section,.discover,.plans-section { margin-top:34px; } }
+    @media(max-width:700px) { .hero .hero-art { width:auto!important; right:0!important; opacity:1!important; } .quick-add:nth-child(n+3) { display:flex; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
+  </style>
 </head>
 <body>
   <div class="app-bg"><div class="orb one"></div><div class="orb two"></div></div>
@@ -224,22 +341,22 @@
         <div><p class="eyebrow">YOUR WATCHLIST</p><h1>Good <span id="greeting">evening</span>, adventurer.</h1><p class="today" id="today">Keep your next great story in sight.</p></div>
         <div class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="search" autocomplete="off" placeholder="Search the anime catalogue…" /><div class="search-results" id="searchResults"></div></div>
       </div>
-      <section class="hero"><p class="eyebrow">NEXT UP · <span id="nextEpisode">READY WHEN YOU ARE</span></p><h2 id="heroTitle">Every episode is a tiny escape.</h2><p id="heroText">Build your personal library, stay on top of ongoing series, and never lose a recommendation again.</p><button class="button" id="heroAction">Explore anime</button><div class="hero-art"><div class="sun"></div><div class="mountain"></div></div><span class="hero-caption">one more episode?</span></section>
+      <section class="hero" id="heroBanner"><div class="hero-art"><img id="heroBackdrop" alt="" /></div><div class="hero-copy"><p class="eyebrow">UP NEXT · <span id="nextEpisode">READY WHEN YOU ARE</span></p><h2 id="heroTitle">Find your next favorite.</h2><p id="heroText">Keep your watchlist moving, one episode at a time.</p><div class="hero-actions"><button class="button" id="heroAction" type="button">Explore anime</button><button class="button secondary" id="heroDetails" type="button" hidden>Series details</button></div></div><span class="hero-caption">YOUR STORY CONTINUES</span></section>
       <section class="summary">
         <div class="stat"><div class="stat-top"><span>In your library</span><span class="stat-icon">✦</span></div><strong id="totalStat">0</strong><small>Stories waiting for you</small></div>
         <div class="stat"><div class="stat-top"><span>Currently watching</span><span class="stat-icon">▶</span></div><strong id="watchingStat">0</strong><small>Keep the momentum going</small></div>
         <div class="stat"><div class="stat-top"><span>Episodes watched</span><span class="stat-icon">✓</span></div><strong id="episodeStat">0</strong><small>Across your entire list</small></div>
         <div class="stat"><div class="stat-top"><span>Completion rate</span><span class="stat-icon">◔</span></div><strong id="completionStat">0%</strong><small>Of your completed series</small></div>
       </section>
-      <section class="plans-section" id="plansSection"><div class="section-head"><div><h2>Choose your plan</h2><p class="plan-summary" id="planSummary">Current plan: <strong>Free</strong> · 0 of 5 series</p></div></div><div class="plan-grid">
+      <section class="library-section" id="librarySection"><div class="section-head"><div><h2 id="sectionTitle">Your library</h2><p id="sectionSub">A home for every world you want to visit.</p></div><div class="controls"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="watching">Watching</button><button class="filter" data-filter="planning">Planning</button><button class="filter" data-filter="completed">Completed</button><label class="sort-control">View <select id="libraryView" aria-label="Choose library layout"><option value="grid">Grid</option><option value="modular">Modular</option><option value="immersive">Immersive</option><option value="interactive">Interactive carousel</option><option value="list">Compact list</option></select></label><label class="sort-control">Sort <select id="librarySort" aria-label="Sort series"><option value="added">Recently added</option><option value="title_asc">Title A–Z</option><option value="title_desc">Title Z–A</option><option value="progress_desc">Most episodes watched</option><option value="progress_asc">Fewest episodes watched</option></select></label><button class="filter" id="exportLibrary" title="Download a copy of your library">⇩ Export</button><label class="filter file-import" title="Replace this browser's library from an export file">⇧ Import<input id="importLibrary" type="file" accept="application/json,.json"></label></div></div><div class="library view-grid" id="library"></div></section>
+      <section class="release-section" id="releases"><div class="section-head"><div><h2>Release radar</h2><p id="releaseSub">Finding today’s episode drops and premieres…</p></div><button class="filter" id="refreshReleases">↻ Update now</button></div><div class="release-grid" id="releaseGrid"></div></section>
+      <section class="discover" id="discover"><div class="section-head"><div><h2>Start somewhere new</h2><p>Popular stories from a broad, open anime catalogue.</p></div><button class="filter" id="refreshDiscover">↻ Refresh</button></div><div class="discovery-row" id="discoverRow"></div></section>
+      <section class="plans-section" id="plansSection"><div class="section-head"><div><h2>Your membership</h2><p class="plan-summary" id="planSummary">Current plan: <strong>Free</strong> · 0 of 5 series</p></div></div><div class="plan-grid">
         <article class="plan-card current"><span class="plan-tag">Starter</span><h3>Free <small>forever</small></h3><p>Track up to 5 series and sync your list across devices.</p><button class="button secondary" id="freePlanButton" type="button" disabled>Current plan</button></article>
         <article class="plan-card"><span class="plan-tag">Monthly</span><h3>₹10 <small>/ month</small></h3><p>Unlimited series. Payment setup is coming later.</p><button class="button secondary" type="button" disabled>Payments coming soon</button></article>
         <article class="plan-card"><span class="plan-tag">Save 10%</span><h3>₹27 <small>/ 3 months</small></h3><p>Unlimited series · ₹9 per month, billed every 3 months.</p><button class="button secondary" type="button" disabled>Payments coming soon</button></article>
         <article class="plan-card featured"><span class="plan-tag">Save 25% · Best value</span><h3>₹90 <small>/ 12 months</small></h3><p>Unlimited series · ₹7.50 per month, billed yearly.</p><button class="button secondary" type="button" disabled>Payments coming soon</button></article>
       </div></section>
-      <section class="library-section" id="librarySection"><div class="section-head"><div><h2 id="sectionTitle">Your library</h2><p id="sectionSub">A home for every world you want to visit.</p></div><div class="controls"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="watching">Watching</button><button class="filter" data-filter="planning">Planning</button><button class="filter" data-filter="completed">Completed</button><label class="sort-control">View <select id="libraryView" aria-label="Choose library layout"><option value="grid">Grid</option><option value="modular">Modular</option><option value="immersive">Immersive</option><option value="interactive">Interactive carousel</option><option value="list">Compact list</option></select></label><label class="sort-control">Sort <select id="librarySort" aria-label="Sort series"><option value="added">Recently added</option><option value="title_asc">Title A–Z</option><option value="title_desc">Title Z–A</option><option value="progress_desc">Most episodes watched</option><option value="progress_asc">Fewest episodes watched</option></select></label><button class="filter" id="exportLibrary" title="Download a copy of your library">⇩ Export</button><label class="filter file-import" title="Replace this browser's library from an export file">⇧ Import<input id="importLibrary" type="file" accept="application/json,.json"></label></div></div><div class="library view-grid" id="library"></div></section>
-      <section class="release-section" id="releases"><div class="section-head"><div><h2>Release radar</h2><p id="releaseSub">Finding today’s episode drops and premieres…</p></div><button class="filter" id="refreshReleases">↻ Update now</button></div><div class="release-grid" id="releaseGrid"></div></section>
-      <section class="discover" id="discover"><div class="section-head"><div><h2>Start somewhere new</h2><p>Popular stories from a broad, open anime catalogue.</p></div><button class="filter" id="refreshDiscover">↻ Refresh</button></div><div class="discovery-row" id="discoverRow"></div></section>
     </main>
   </div>
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
@@ -441,13 +558,15 @@
     }
     function renderHero() {
       const next=library.find(a=>a.status==='watching' && (!a.episodes || a.watched<a.episodes));
-      if(next) { $('#nextEpisode').textContent=`NEXT UP · EPISODE ${next.watched+1}${next.episodes?' OF '+next.episodes:''}`; $('#heroTitle').textContent=next.title; $('#heroText').textContent=next.synopsis.length>170?next.synopsis.slice(0,170)+'…':next.synopsis; $('#heroAction').textContent='Continue watching'; $('#heroAction').onclick=()=>bump(next.id,1); }
-      else { $('#nextEpisode').textContent='READY WHEN YOU ARE'; $('#heroTitle').textContent='Every episode is a tiny escape.'; $('#heroText').textContent='Build your personal library, stay on top of ongoing series, and never lose a recommendation again.'; $('#heroAction').textContent='Explore anime'; $('#heroAction').onclick=()=>$('#discover').scrollIntoView({behavior:'smooth',block:'center'}); }
+      const feature=next||library.find(a=>a.status==='watching')||library[0];
+      const backdrop=$('#heroBackdrop'); if(feature?.image)backdrop.src=feature.image;else backdrop.removeAttribute('src'); backdrop.hidden=!feature?.image;
+      if(next) { $('#nextEpisode').textContent=`EPISODE ${next.watched+1}${next.episodes?' OF '+next.episodes:''}`; $('#heroTitle').textContent=next.title; $('#heroText').textContent=next.synopsis.length>170?next.synopsis.slice(0,170)+'…':next.synopsis; $('#heroAction').textContent=`Mark episode ${next.watched+1} watched`; $('#heroAction').onclick=()=>bump(next.id,1); $('#heroDetails').hidden=false; $('#heroDetails').onclick=()=>openDetails(next.id); }
+      else { $('#nextEpisode').textContent='READY WHEN YOU ARE'; $('#heroTitle').textContent=feature?.title||'Find your next favorite.'; $('#heroText').textContent=feature?'Your watchlist is ready. Search for another series or explore a new recommendation.':'Build your watchlist, keep your progress, and find your next favorite anime.'; $('#heroAction').textContent='Explore anime'; $('#heroAction').onclick=()=>$('#discover').scrollIntoView({behavior:'smooth',block:'center'}); $('#heroDetails').hidden=true; }
     }
     function renderLibrary() {
       const list= activeFilter==='all' ? library : library.filter(a=>a.status===activeFilter);
       const sorted=[...list].sort((a,b)=>activeSort==='title_asc'?String(a.title).localeCompare(String(b.title)):activeSort==='title_desc'?String(b.title).localeCompare(String(a.title)):activeSort==='progress_desc'?(Number(b.watched)||0)-(Number(a.watched)||0):activeSort==='progress_asc'?(Number(a.watched)||0)-(Number(b.watched)||0):(Number(b.added)||0)-(Number(a.added)||0));
-      const labels={all:['Your library','A home for every world you want to visit.'],watching:['Currently watching','Keep the momentum going — one episode at a time.'],planning:['Plan to watch','A carefully curated queue for future you.'],completed:['Completed','The stories that stayed with you.']};
+      const labels={all:['My anime list','Pick up where you left off or explore your whole collection.'],watching:['Continue watching','Your active series, ready for the next episode.'],planning:['Plan to watch','A queue of stories waiting for their moment.'],completed:['Completed','The stories you have finished and loved.']};
       $('#sectionTitle').textContent=labels[activeFilter][0]; $('#sectionSub').textContent=labels[activeFilter][1];
       $('#library').className=`library view-${activeLibraryView}`;
       $('#library').innerHTML = sorted.length ? sorted.map((a,i) => card(a,i)).join('') : `<div class="empty"><strong>Your ${labelStatus(activeFilter).toLowerCase()} list is clear.</strong>Search the anime catalogue above to add something new.</div>`;
